@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toyota Prius Taxi - Mobile Video</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        .video-container {
+            width: 1080px;
+            height: 1920px;
+            background: linear-gradient(180deg, #0f1419 0%, #1a2332 40%, #0a1828 100%);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 30px 90px rgba(0,0,0,0.9);
+        }
+        
+        /* Dynamic gradient overlay */
+        .gradient-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 40%, 
+                rgba(255, 215, 0, 0.15) 0%, 
+                transparent 60%);
+            animation: gradientPulse 10s ease-in-out infinite;
+        }
+        
+        /* City environment - vertical */
+        .city-layer {
+            position: absolute;
+            bottom: 0;
+            left: -50%;
+            width: 200%;
+            height: 600px;
+            animation: citySlide 30s linear infinite;
+        }
+        
+        .building {
+            position: absolute;
+            bottom: 0;
+            background: linear-gradient(to bottom, #1a2840 0%, #0d1620 100%);
+            box-shadow: inset 0 0 30px rgba(255, 215, 0, 0.08);
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .building::after {
+            content: '';
+            position: absolute;
+            top: 8%;
+            left: 12%;
+            width: 76%;
+            height: 88%;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent 0px, transparent 38px, 
+                    rgba(255, 215, 0, 0.25) 38px, rgba(255, 215, 0, 0.25) 42px),
+                repeating-linear-gradient(90deg, transparent 0px, transparent 22px, 
+                    rgba(255, 215, 0, 0.25) 22px, rgba(255, 215, 0, 0.25) 26px);
+            animation: lightsFlicker 4s ease-in-out infinite;
+        }
+        
+        /* Street */
+        .street {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(to bottom, 
+                rgba(30, 35, 45, 0.85) 0%,
+                rgba(20, 25, 35, 1) 40%,
+                rgba(15, 20, 30, 1) 100%);
+        }
+        
+        .road-lines {
+            position: absolute;
+            bottom: 200px;
+            left: -100%;
+            width: 300%;
+            height: 10px;
+            background: repeating-linear-gradient(90deg,
+                transparent 0px,
+                transparent 50px,
+                #FFD700 50px,
+                #FFD700 100px);
+            animation: linesMove 2.5s linear infinite;
+        }
+        
+        .road-side-line {
+            position: absolute;
+            bottom: 280px;
+            left: -100%;
+            width: 300%;
+            height: 6px;
+            background: repeating-linear-gradient(90deg,
+                transparent 0px,
+                transparent 35px,
+                rgba(255, 215, 0, 0.5) 35px,
+                rgba(255, 215, 0, 0.5) 70px);
+            animation: linesMove 2.5s linear infinite;
+        }
+        
+        /* Toyota Prius */
+        .prius-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: priusFloat 2.5s ease-in-out infinite;
+            z-index: 50;
+        }
+        
+        .prius {
+            width: 700px;
+            height: 380px;
+            position: relative;
+            filter: drop-shadow(0 50px 80px rgba(0,0,0,0.8));
+        }
+        
+        /* Headlight glow */
+        .headlight-glow {
+            position: absolute;
+            right: -350px;
+            top: 48%;
+            width: 500px;
+            height: 220px;
+            background: radial-gradient(ellipse at left, 
+                rgba(255, 255, 220, 0.5) 0%,
+                rgba(255, 255, 220, 0.2) 30%,
+                transparent 70%);
+            clip-path: polygon(0 35%, 100% 0%, 100% 100%, 0 65%);
+            animation: glowPulse 2s ease-in-out infinite;
+            z-index: 1;
+        }
+        
+        /* Money symbols */
+        .income-symbols {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .money-icon {
+            position: absolute;
+            font-size: 56px;
+            opacity: 0;
+            animation: floatUp 7s ease-in infinite;
+        }
+        
+        /* Content overlay */
+        .content-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 60px 50px 80px 50px;
+            z-index: 100;
+        }
+        
+        /* Top section */
+        .top-section {
+            text-align: center;
+            animation: fadeInDown 1s ease-out forwards;
+        }
+        
+        .car-badge {
+            display: inline-block;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(15px);
+            padding: 22px 50px;
+            border-radius: 25px;
+            border: 3px solid #FFD700;
+            box-shadow: 0 10px 40px rgba(255, 215, 0, 0.4);
+            margin-bottom: 40px;
+        }
+        
+        .badge-label {
+            font-size: 22px;
+            color: #aaa;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        .badge-model {
+            font-size: 52px;
+            color: #FFD700;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-shadow: 0 3px 15px rgba(255, 215, 0, 0.6);
+        }
+        
+        .main-title {
+            font-size: 95px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1.05;
+            text-shadow: 0 8px 30px rgba(0,0,0,0.7);
+            margin-bottom: 15px;
+            letter-spacing: -2px;
+        }
+        
+        .highlight-text {
+            color: #FFD700;
+            display: block;
+            font-size: 110px;
+            text-shadow: 0 8px 30px rgba(255, 215, 0, 0.7),
+                         0 0 60px rgba(255, 215, 0, 0.4);
+        }
+        
+        .subtitle {
+            font-size: 42px;
+            color: #ddd;
+            font-weight: 600;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.6);
+            margin-top: 10px;
+        }
+        
+        /* Bottom section */
+        .bottom-section {
+            animation: fadeInUp 1s ease-out 0.3s forwards;
+            opacity: 0;
+        }
+        
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+        
+        .benefit-card {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 28px 25px;
+            border-radius: 22px;
+            border: 2px solid rgba(255, 215, 0, 0.35);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: all 0.3s;
+        }
+        
+        .benefit-card:hover {
+            border-color: #FFD700;
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 215, 0, 0.5);
+        }
+        
+        .benefit-icon {
+            font-size: 58px;
+            flex-shrink: 0;
+        }
+        
+        .benefit-text {
+            font-size: 36px;
+            color: #fff;
+            font-weight: 700;
+            line-height: 1.15;
+        }
+        
+        /* CTA button */
+        .cta-button {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            padding: 42px 50px;
+            border-radius: 70px;
+            text-align: center;
+            box-shadow: 0 18px 60px rgba(255, 165, 0, 0.6);
+            animation: ctaPulse 2.5s ease-in-out infinite;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 22px 70px rgba(255, 165, 0, 0.8);
+        }
+        
+        .cta-button:active {
+            transform: scale(0.98);
+        }
+        
+        .cta-text {
+            font-size: 48px;
+            color: #000;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+        
+        .cta-subtext {
+            font-size: 32px;
+            color: #333;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+        
+        /* Animations */
+        @keyframes gradientPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.75; }
+        }
+        
+        @keyframes citySlide {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        @keyframes lightsFlicker {
+            0%, 100% { opacity: 0.75; }
+            50% { opacity: 0.35; }
+        }
+        
+        @keyframes linesMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(33.33%); }
+        }
+        
+        @keyframes priusFloat {
+            0%, 100% { 
+                transform: translate(-50%, -50%) translateY(0) rotate(0deg); 
+            }
+            50% { 
+                transform: translate(-50%, -50%) translateY(-25px) rotate(-0.5deg); 
+            }
+        }
+        
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+        
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.7;
+            }
+            85% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-1000px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-60px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(60px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        @keyframes ctaPulse {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 18px 60px rgba(255, 165, 0, 0.6);
+            }
+            50% { 
+                transform: scale(1.03);
+                box-shadow: 0 22px 70px rgba(255, 165, 0, 0.8);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="video-container">
+        <!-- Gradient overlay -->
+        <div class="gradient-overlay"></div>
+        
+        <!-- City buildings -->
+        <div class="city-layer">
+            <div class="building" style="left: 8%; width: 110px; height: 420px;"></div>
+            <div class="building" style="left: 16%; width: 90px; height: 360px;"></div>
+            <div class="building" style="left: 23%; width: 130px; height: 480px;"></div>
+            <div class="building" style="left: 32%; width: 105px; height: 400px;"></div>
+            <div class="building" style="left: 40%; width: 120px; height: 450px;"></div>
+            <div class="building" style="left: 48%; width: 95px; height: 380px;"></div>
+            <div class="building" style="left: 55%; width: 125px; height: 440px;"></div>
+            <div class="building" style="left: 64%; width: 110px; height: 410px;"></div>
+            <div class="building" style="left: 72%; width: 115px; height: 460px;"></div>
+            <div class="building" style="left: 80%; width: 100px; height: 390px;"></div>
+            <div class="building" style="left: 88%; width: 120px; height: 430px;"></div>
+            <!-- Duplicates -->
+            <div class="building" style="left: 108%; width: 110px; height: 420px;"></div>
+            <div class="building" style="left: 116%; width: 90px; height: 360px;"></div>
+            <div class="building" style="left: 123%; width: 130px; height: 480px;"></div>
+            <div class="building" style="left: 132%; width: 105px; height: 400px;"></div>
+            <div class="building" style="left: 140%; width: 120px; height: 450px;"></div>
+        </div>
+        
+        <!-- Street -->
+        <div class="street">
+            <div class="road-lines"></div>
+            <div class="road-side-line"></div>
+        </div>
+        
+        <!-- Income symbols -->
+        <div class="income-symbols">
+            <div class="money-icon" style="left: 12%; top: 30%; animation-delay: 0s;">💰</div>
+            <div class="money-icon" style="left: 78%; top: 25%; animation-delay: 1.5s;">💵</div>
+            <div class="money-icon" style="left: 25%; top: 45%; animation-delay: 3s;">💰</div>
+            <div class="money-icon" style="left: 68%; top: 50%; animation-delay: 4.5s;">💵</div>
+            <div class="money-icon" style="left: 45%; top: 35%; animation-delay: 2.5s;">💰</div>
+        </div>
+        
+        <!-- Toyota Prius -->
+        <div class="prius-container">
+            <div class="headlight-glow"></div>
+            <div class="prius">
+                <svg viewBox="0 0 550 300" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!-- Body gradients for realistic 3D effect -->
+                        <linearGradient id="bodyMain" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#FFDB58;stop-opacity:1" />
+                            <stop offset="35%" style="stop-color:#FFD700;stop-opacity:1" />
+                            <stop offset="70%" style="stop-color:#FFA500;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#FF8C00;stop-opacity:1" />
+                        </linearGradient>
+                        <linearGradient id="bodyShadow" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#FF8C00;stop-opacity:0.6" />
+                            <stop offset="100%" style="stop-color:#FFD700;stop-opacity:0" />
+                        </linearGradient>
+                        <linearGradient id="bodyHighlight" x1="0%" y1="100%" x2="0%" y2="0%">
+                            <stop offset="0%" style="stop-color:#FFF;stop-opacity:0" />
+                            <stop offset="50%" style="stop-color:#FFF;stop-opacity:0.3" />
+                            <stop offset="100%" style="stop-color:#FFF;stop-opacity:0.5" />
+                        </linearGradient>
+                        
+                        <!-- Window gradients -->
+                        <linearGradient id="windowGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#1a2332;stop-opacity:0.95" />
+                            <stop offset="50%" style="stop-color:#0a1219;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#000;stop-opacity:1" />
+                        </linearGradient>
+                        <radialGradient id="windowReflection">
+                            <stop offset="0%" style="stop-color:#fff;stop-opacity:0.4" />
+                            <stop offset="60%" style="stop-color:#87CEEB;stop-opacity:0.2" />
+                            <stop offset="100%" style="stop-color:#000;stop-opacity:0" />
+                        </radialGradient>
+                        
+                        <!-- Wheel gradient -->
+                        <radialGradient id="wheelGrad">
+                            <stop offset="0%" style="stop-color:#4a4a4a;stop-opacity:1" />
+                            <stop offset="50%" style="stop-color:#2d2d2d;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#1a1a1a;stop-opacity:1" />
+                        </radialGradient>
+                        
+                        <!-- Metal gradient for details -->
+                        <linearGradient id="metallic" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#ddd;stop-opacity:1" />
+                            <stop offset="50%" style="stop-color:#888;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#555;stop-opacity:1" />
+                        </linearGradient>
+                        
+                        <!-- Filters -->
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="6" result="blur"/>
+                            <feMerge>
+                                <feMergeNode in="blur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                        <filter id="softShadow">
+                            <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+                            <feOffset dx="2" dy="3" result="offsetblur"/>
+                            <feComponentTransfer>
+                                <feFuncA type="linear" slope="0.4"/>
+                            </feComponentTransfer>
+                            <feMerge>
+                                <feMergeNode/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    
+                    <!-- Ground shadow (realistic) -->
+                    <ellipse cx="275" cy="283" rx="240" ry="22" fill="rgba(0,0,0,0.4)" opacity="0.8"/>
+                    <ellipse cx="275" cy="285" rx="210" ry="15" fill="rgba(0,0,0,0.3)"/>
+                    
+                    <!-- Main car body base -->
+                    <path d="M 85 195 Q 80 175 95 165 L 425 165 Q 445 170 445 190 L 445 215 Q 445 228 430 228 L 100 228 Q 85 228 85 215 Z" 
+                          fill="url(#bodyMain)" stroke="#B8860B" stroke-width="2"/>
+                    
+                    <!-- Bottom body panel (darker for depth) -->
+                    <path d="M 95 228 L 430 228 L 435 235 Q 435 238 425 238 L 105 238 Q 95 238 95 235 Z" 
+                          fill="#CC8800" opacity="0.7"/>
+                    
+                    <!-- Wheel arches (cut outs) -->
+                    <path d="M 120 228 Q 120 245 140 255 Q 160 245 160 228" fill="#0a1219" opacity="0.6"/>
+                    <path d="M 360 228 Q 360 245 380 255 Q 400 245 400 228" fill="#0a1219" opacity="0.6"/>
+                    
+                    <!-- Car roof structure -->
+                    <!-- Front windshield pillar -->
+                    <path d="M 135 165 L 155 100 Q 160 88 172 86 L 225 86 Q 235 86 238 93 L 255 130 L 245 165 Z" 
+                          fill="url(#bodyMain)" stroke="#B8860B" stroke-width="2"/>
+                    
+                    <!-- Roof -->
+                    <path d="M 245 165 L 255 130 Q 260 120 270 118 L 365 112 Q 375 114 380 124 L 400 165 Z" 
+                          fill="url(#bodyMain)" stroke="#B8860B" stroke-width="2"/>
+                    
+                    <!-- Rear hatch (Prius signature sloped back) -->
+                    <path d="M 270 118 L 280 105 Q 285 98 295 96 L 370 96 Q 380 98 388 108 L 398 124 L 380 124 Z" 
+                          fill="url(#bodyMain)" stroke="#B8860B" stroke-width="1.8"/>
+                    
+                    <!-- Body highlights (top edge) -->
+                    <path d="M 100 170 Q 265 166 425 170" stroke="url(#bodyHighlight)" stroke-width="4" fill="none" opacity="0.8"/>
+                    <path d="M 155 100 L 235 93 L 270 118 L 375 112" stroke="url(#bodyHighlight)" stroke-width="3" fill="none" opacity="0.6"/>
+                    
+                    <!-- Body shadow line (3D effect) -->
+                    <path d="M 95 200 L 435 200" stroke="rgba(0,0,0,0.3)" stroke-width="2"/>
+                    <path d="M 100 215 L 430 215" stroke="rgba(0,0,0,0.2)" stroke-width="1.5"/>
+                    
+                    <!-- Front windshield -->
+                    <path d="M 145 163 L 160 105 Q 165 95 175 94 L 230 94 Q 236 95 238 102 L 245 163 Z" 
+                          fill="url(#windowGlass)" stroke="#0a1219" stroke-width="1.5" filter="url(#softShadow)"/>
+                    <path d="M 155 110 L 170 110 L 180 145 L 165 145 Z" fill="url(#windowReflection)"/>
+                    
+                    <!-- Front door window -->
+                    <path d="M 252 163 L 252 135 Q 252 128 258 126 L 322 122 Q 328 122 328 128 L 328 163 Z" 
+                          fill="url(#windowGlass)" stroke="#0a1219" stroke-width="1.5" filter="url(#softShadow)"/>
+                    <ellipse cx="270" cy="135" rx="15" ry="20" fill="url(#windowReflection)"/>
+                    
+                    <!-- Rear door window -->
+                    <path d="M 335 163 L 335 125 Q 335 120 340 118 L 385 112 Q 390 112 392 118 L 395 163 Z" 
+                          fill="url(#windowGlass)" stroke="#0a1219" stroke-width="1.5" filter="url(#softShadow)"/>
+                    <ellipse cx="355" cy="130" rx="12" ry="18" fill="url(#windowReflection)"/>
+                    
+                    <!-- Roof taxi sign (illuminated) -->
+                    <rect x="225" y="68" width="95" height="24" rx="5" fill="#000" stroke="#FFD700" stroke-width="2.5" filter="url(#glow)"/>
+                    <rect x="230" y="73" width="85" height="14" rx="2" fill="#1a1a1a"/>
+                    <text x="272" y="84" font-family="Arial Black" font-size="13" fill="#FFD700" 
+                          text-anchor="middle" font-weight="900" filter="url(#glow)">TAXI</text>
+                    
+                    <!-- Door panels and lines -->
+                    <line x1="248" y1="165" x2="248" y2="215" stroke="#B8860B" stroke-width="2.5"/>
+                    <line x1="332" y1="165" x2="332" y2="215" stroke="#B8860B" stroke-width="2"/>
+                    
+                    <!-- Door handles (realistic metal) -->
+                    <rect x="185" y="188" width="25" height="6" rx="3" fill="url(#metallic)" stroke="#555" stroke-width="0.5"/>
+                    <rect x="285" y="188" width="25" height="6" rx="3" fill="url(#metallic)" stroke="#555" stroke-width="0.5"/>
+                    <rect x="365" y="188" width="20" height="5" rx="2.5" fill="url(#metallic)" stroke="#555" stroke-width="0.5"/>
+                    
+                    <!-- Side mirror (detailed) -->
+                    <ellipse cx="128" cy="135" rx="16" ry="11" fill="#1a1a1a" stroke="#B8860B" stroke-width="1.5"/>
+                    <ellipse cx="128" cy="135" rx="12" ry="8" fill="#2d3e50"/>
+                    <path d="M 122 135 L 128 132 L 128 138 Z" fill="rgba(255,255,255,0.4)"/>
+                    <line x1="144" y1="138" x2="135" y2="135" stroke="#B8860B" stroke-width="2"/>
+                    
+                    <!-- Front grille / bumper details -->
+                    <path d="M 440 178 L 455 178 Q 460 180 460 185 L 460 203 Q 460 208 455 210 L 440 210 Z" 
+                          fill="#2d2d2d" stroke="#1a1a1a" stroke-width="1"/>
+                    <ellipse cx="450" cy="195" rx="6" ry="10" fill="#1a1a1a"/>
+                    
+                    <!-- Lower bumper -->
+                    <path d="M 430 228 L 450 228 Q 455 230 455 235 Q 455 238 450 238 L 430 238 Z" 
+                          fill="#1a1a1a" stroke="#000" stroke-width="1"/>
+                    
+                    <!-- Wheels (highly detailed) -->
+                    <g id="frontWheel">
+                        <!-- Tire -->
+                        <circle cx="150" cy="248" r="48" fill="#1a1a1a" stroke="#000" stroke-width="3"/>
+                        <circle cx="150" cy="248" r="42" fill="#2d2d2d"/>
+                        
+                        <!-- Rim -->
+                        <circle cx="150" cy="248" r="32" fill="url(#wheelGrad)" stroke="#3d3d3d" stroke-width="2"/>
+                        
+                        <!-- Spokes (5-spoke alloy wheel) -->
+                        <g transform="rotate(0 150 248)">
+                            <path d="M 150 220 L 155 230 L 150 248 L 145 230 Z" fill="#5d5d5d" stroke="#4a4a4a" stroke-width="0.5"/>
+                        </g>
+                        <g transform="rotate(72 150 248)">
+                            <path d="M 150 220 L 155 230 L 150 248 L 145 230 Z" fill="#5d5d5d" stroke="#4a4a4a" stroke-width="0.5"/>
+                        </g>
+                        <g transform="rotate(144 150 248)">
+                            <path d="M 150 220 L 155 230 L 150 248 L 145 230 Z" fill="#5d5d5d" stroke="#4a4a4a" stroke-width="0.5"/>
+                        </g>
+                        <g transform="rotate(216 150 248)">
+                            <path d="M 150 220 L 155 230 L 150 248 L 145 230 Z" fill="#5d5d5d" stroke="#4a4a4a" stroke-width="0.5"/>
+                        </g>
+                        <g transform="rotate(288 150 248)">
+                            <path d="M 150 220 L 155 230 L 150 248 L 145 230 Z" fill="#5d5d5d" stroke="#4a4a4a" stroke-width="0.5"/>
+                        </g>
+                        
+                        <!-- Center cap -->
+                        <circle cx="150" cy="248" r="14" fill="#3d3d3d" stroke="#5d5d5d" stroke-width="1"/>
+                        <circle cx="150" cy="248" r="8" fill="#2d2d2d"/>
+                        
+                        <!-- Tire shine -->
+                        <path d="M 125 235 Q 150 230 175 235" stroke="rgba(255,255,255,0.15)" stroke-width="2" fill="none"/>
+                    </g>
+                    
+                    <g id="rearWheel">
+                        <!-- Tire -->
+                        <circle cx="385" cy="248" r="48" fill="#1a1a1a" stroke="#000" stroke-width="3"/>
+                        <circle cx="385" cy="248" r="42" fill="#2d2d2d"/>
+                        
+                        <!-- Rim -->
+                        <circle cx="385" cy="248" r="32" fill="url(#wheelGrad)" stroke="#3d3d3d" stroke-width="2"/>
+                        
+                        <!-- Spokes -->
+                        <g transform="rotate(36 385 248)">
+                            <path d="M 385 220 L 390 230 L 385 248 L 380 230 Z" fill="#5d5d5d" stroke="#4a4a4a" stroke-width="0.5"/>
+                        </g>
+                        <g transform="rotate(108 385 248)">
+                            <path d="M 385 220 L 390 230 L 385 248 L 380 230 Z" fill="#5d5d5d" stroke="#4a4a4a" stroke-width="0.5"/>
+                        </g>
+                        <g transform="rotate(180 385 248)">
+                            <path d="M 385 220 L 390 230 L 385 248 L 380 230 Z" fill="#5d5d5d" stroke="#4a4a4a" stroke-width="0.5"/>
+                        </g>
+                        <g transform="rotate(252 385 248)">
+                            <path d="M 385 220 L 390 230 L 385 248 L 380 230 Z" fill="#5d5d5d" stroke="#4a4a4a" stroke-width="0.5"/>
+                        </g>
+                        <g transform="rotate(324 385 248)">
+                            <path d="M 385 220 L 390 230 L 385 248 L 380 230 Z" fill="#5d5d5d" stroke="#4a4a4a" stroke-width="0.5"/>
+                        </g>
+                        
+                        <!-- Center cap -->
+                        <circle cx="385" cy="248" r="14" fill="#3d3d3d" stroke="#5d5d5d" stroke-width="1"/>
+                        <circle cx="385" cy="248" r="8" fill="#2d2d2d"/>
+                        
+                        <!-- Tire shine -->
+                        <path d="M 360 235 Q 385 230 410 235" stroke="rgba(255,255,255,0.15)" stroke-width="2" fill="none"/>
+                    </g>
+                    
+                    <!-- Headlights (modern LED style) -->
+                    <ellipse cx="450" cy="182" rx="11" ry="20" fill="#FFF" opacity="0.95" filter="url(#glow)"/>
+                    <ellipse cx="450" cy="182" rx="7" ry="13" fill="#E6F3FF"/>
+                    <ellipse cx="450" cy="208" rx="9" ry="14" fill="#FFE9A0" opacity="0.9" filter="url(#glow)"/>
+                    <rect x="445" y="198" width="10" height="3" rx="1.5" fill="#FFD700" opacity="0.8"/>
+                    
+                    <!-- Fog lights -->
+                    <circle cx="442" cy="225" r="5" fill="#FFE9A0" opacity="0.7" filter="url(#glow)"/>
+                    
+                    <!-- Taillights (modern LED) -->
+                    <ellipse cx="78" cy="190" rx="7" ry="18" fill="#ff1a1a" opacity="0.85" filter="url(#glow)"/>
+                    <ellipse cx="78" cy="190" rx="4" ry="12" fill="#ff4444"/>
+                    <rect x="75" y="205" width="6" height="8" rx="1" fill="#ff6666" opacity="0.7"/>
+                    
+                    <!-- Badge / logo area -->
+                    <circle cx="415" cy="198" r="18" fill="rgba(0,0,0,0.3)" stroke="#B8860B" stroke-width="1"/>
+                    <text x="415" y="203" font-family="Arial" font-size="12" fill="#FFD700" 
+                          text-anchor="middle" font-weight="700">T</text>
+                    
+                    <!-- Hybrid badge (eco) -->
+                    <circle cx="355" cy="205" r="10" fill="rgba(0,200,100,0.5)" stroke="#00C864" stroke-width="1.5"/>
+                    <text x="355" y="209" font-family="Arial" font-size="9" fill="#fff" 
+                          text-anchor="middle" font-weight="700">H</text>
+                    
+                    <!-- License plate area -->
+                    <rect x="405" y="220" width="40" height="12" rx="2" fill="#fff" stroke="#333" stroke-width="1"/>
+                    <text x="425" y="228" font-family="Arial" font-size="7" fill="#333" 
+                          text-anchor="middle" font-weight="700">TAXI</text>
+                    
+                    <!-- Antenna -->
+                    <line x1="290" y1="86" x2="290" y2="70" stroke="#2d2d2d" stroke-width="2"/>
+                    <circle cx="290" cy="68" r="3" fill="#3d3d3d"/>
+                </svg>
+            </div>
+        </div>
+        
+        <!-- Content overlay -->
+        <div class="content-overlay">
+            <!-- Top section -->
+            <div class="top-section">
+                <div class="car-badge">
+                    <div class="badge-label">TOYOTA</div>
+                    <div class="badge-model">PRIUS</div>
+                </div>
+                
+                <h1 class="main-title">
+                    РАБОТАЙ В<br>
+                    <span class="highlight-text">ТАКСИ</span>
+                </h1>
+                <p class="subtitle">Стабильный доход каждый день</p>
+            </div>
+            
+            <!-- Bottom section -->
+            <div class="bottom-section">
+                <div class="benefits-grid">
+                    <div class="benefit-card">
+                        <div class="benefit-icon">💰</div>
+                        <div>
+                            <div class="benefit-text">Высокий<br>доход</div>
+                        </div>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon">⚡</div>
+                        <div>
+                            <div class="benefit-text">Работа<br>сразу</div>
+                        </div>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon">🔋</div>
+                        <div>
+                            <div class="benefit-text">Эко-<br>экономия</div>
+                        </div>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon">🎯</div>
+                        <div>
+                            <div class="benefit-text">Свой<br>график</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CTA -->
+                <a href="https://t.me/+48796518851" class="cta-button" target="_blank">
+                    <div class="cta-text">НАЧНИ ЗАРАБАТЫВАТЬ</div>
+                    <div class="cta-subtext">Присоединяйся к нам</div>
+                </a>
+            </div>
+        </div>
+        
+    </div>
+</body>
+</html>
